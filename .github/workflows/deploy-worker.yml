@@ -1,0 +1,46 @@
+name: Deploy KaviKanvas Worker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Worker tests
+        run: node --test tests/worker.test.js
+
+  deploy:
+    needs: test
+    if: vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Deploy Worker and bind Gemini secret
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          secrets: |
+            GEMINI_API_KEY
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Verify Worker health
+        env:
+          WORKER_URL: https://kavikanvas-worker.makepost.workers.dev
+        run: |
+          curl --fail --silent --show-error "$WORKER_URL/health" \
+            | node -e "let body=''; process.stdin.on('data', chunk => body += chunk); process.stdin.on('end', () => { const health = JSON.parse(body); if (!health.ok || health.service !== 'kavikanvas-worker' || !health.configured) process.exit(1); });"

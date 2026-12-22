@@ -1,0 +1,16 @@
+name = "kavikanvas-worker"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+# Non-secret defaults. Override ALLOWED_ORIGIN to your deployed editor URL in production.
+GEMINI_MODEL = "gemini-3.8-flash"
+ALLOWED_ORIGIN = "https://saturndelta.github.io"
+MAX_POEM_CHARS = "4000"
+REQUEST_TIMEOUT_MS = "12000"
+
+# IMPORTANT: Never put GEMINI_API_KEY in this file!
+# Set it strictly as an encrypted Cloudflare Worker secret:
+#   npx wrangler secret put GEMINI_API_KEY
+#
+# For local development (`npx wrangler dev`), copy `.dev.vars.example` to `.dev.vars`.
