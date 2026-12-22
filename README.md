@@ -51,6 +51,10 @@ The `Deploy KaviKanvas Worker` workflow tests and deploys changes from `main`. B
 
 Then add the repository variable `CLOUDFLARE_DEPLOY_ENABLED` with value `true` under **Settings → Secrets and variables → Actions → Variables**. Run the workflow once manually from **Actions** to deploy; subsequent pushes to `main` deploy automatically. Never commit any of these values.
 
+### Retire the old Worker
+
+After the KaviKanvas app no longer uses the old service, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets, then manually run **Retire legacy PoemPost Worker** with `confirm_delete` enabled. This permanently deletes only the `poempost-worker` script; the token needs the account-scoped **Workers Scripts: Edit** permission.
+
 ### 1. Create free accounts
 1. Sign up at [Cloudflare](https://dash.cloudflare.com/sign-up) (free Workers plan includes 100,000 requests/day).
 2. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey). **Keep this key private** — never paste it into frontend code or commit it to git.
